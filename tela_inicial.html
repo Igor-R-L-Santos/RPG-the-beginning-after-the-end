@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏰 TBATE RPG — Taverna</title>
+
+  <!-- Fonte Medieval -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gold: #d4af37;
+      --accent: #8a4b2e;
+      --muted: #f5e4c3;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      width: 100vw;
+      font-family: 'Cinzel', serif;
+      color: var(--muted);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background-image: url('PlanoDeFundo.jpg');
+      background-size: cover;
+      background-attachment: fixed;
+      background-position: center;
+      position: relative;
+    }
+
+    /* Efeito de escurecimento e atmosfera */
+    body::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at center, rgba(0,0,0,0.3) 30%, rgba(0,0,0,0.85) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      text-align: center;
+      margin-top: 80px;
+      z-index: 2;
+      text-shadow: 2px 2px 6px #000;
+      animation: fadeIn 2s ease forwards;
+    }
+
+    header h1 {
+      font-size: 56px;
+      color: var(--gold);
+      margin-bottom: 15px;
+    }
+
+    header p {
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      color: #f8e9c4;
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Área de botões inferior */
+    .menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 100px;
+      z-index: 2;
+    }
+
+    .btn {
+      width: 320px;
+      padding: 15px 25px;
+      background: rgba(90, 42, 18, 0.9);
+      border: 3px solid #3e2b1c;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 0 25px rgba(0,0,0,0.6);
+      text-shadow: 1px 1px 2px #000;
+      font-family: 'Cinzel', serif;
+    }
+
+    .btn:hover {
+      background: #a45a2a;
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(255,215,128,0.4);
+    }
+
+    /* Botão sair */
+    .logout-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid #3e2b1c;
+      border-radius: 8px;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+      z-index: 3;
+    }
+
+    .logout-btn:hover {
+      background: #a45a2a;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botão sair -->
+  <button id="btnSair" class="logout-btn">⛔ Sair</button>
+
+  <!-- Cabeçalho -->
+  <header>
+    <h1>🍺 Taverna dos Aventureiros</h1>
+    <p>
+      As chamas crepitam na lareira e as histórias ecoam entre copos de hidromel.  
+      Escolha seu caminho, aventureiro — a jornada aguarda.
+    </p>
+  </header>
+
+  <!-- Menu principal -->
+  <div class="menu">
+    <button class="btn" id="comoFuncionaBtn">📜 Como funciona o RPG</button>
+    <button class="btn" id="createCharacterBtn">➕ Criar Personagem</button>
+    <button class="btn" id="personagensExistentesBtn">👥 Personagens Já Existentes</button>
+  </div>
+
+  <script>
+    // ===== Verifica login =====
+    if (!localStorage.getItem("tbateUser")) {
+      window.location.href = "Login.html";
+    }
+
+    // ===== Botão sair =====
+    document.getElementById("btnSair").addEventListener("click", () => {
+      if (confirm("Deseja realmente sair da sua conta?")) {
+        localStorage.removeItem("tbateUser");
+        window.location.href = "Login.html";
+      }
+    });
+
+    // Criar personagem: apaga dados não salvos e abre ficha em branco
+    document.getElementById('createCharacterBtn').addEventListener('click', (e) => {
+      // Chaves padronizadas que o projeto usa para guardar ficha ativa/temp
+      localStorage.removeItem('personagemAtivo');
+      localStorage.removeItem('personagemAtivoIndex');
+      localStorage.removeItem('tempFicha'); // se existir uso de chaves temporárias
+      // vai para a tela de criação (FichaDoPersonagem.html) já em branco
+      window.location.href = 'FichaDoPersonagem.html';
+    });
+
+    // ===== Como funciona o RPG =====
+document.getElementById("comoFuncionaBtn").addEventListener("click", () => {
+  window.location.href = "como_funciona_o_RPG.html"; // <-- nome do arquivo da tela de regras
+});
+
+    // ====== personagens existentes ========
+   document.getElementById("personagensExistentesBtn").addEventListener("click", () => {
+  window.location.href = "personagensExistentes.html"; // <-- nome do arquivo da tela de regras
+});
+  </script>
+
+
+<!-- Música animada medieval -->
+<audio id="bgMusic" preload="auto" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/02/23/audio_10fda2c3b8.mp3?filename=medieval-fantasy-folk-dance-11707.mp3" type="audio/mpeg">
+  Seu navegador não suporta áudio.
+</audio>
+
+<!-- Botão de controle da música -->
+<button id="musicToggle" style="
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(90, 42, 18, 0.9);
+  border: 2px solid #3e2b1c;
+  border-radius: 10px;
+  color: #fff;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-family: 'Cinzel', serif;
+  z-index: 5;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+">
+  🔈 Tocar Música
+</button>
+
+<script>
+  const bgMusic = document.getElementById("bgMusic");
+  const musicToggle = document.getElementById("musicToggle");
+  let musicPlaying = false;
+
+  // ✅ Ativa música no primeiro clique do jogador (em qualquer parte da tela)
+  const tryPlayMusic = () => {
+    bgMusic.play().then(() => {
+      musicPlaying = true;
+      musicToggle.textContent = "🔇 Pausar Música";
+    }).catch(err => {
+      console.log("⚠️ Navegador bloqueou áudio até interação:", err);
+    });
+  };
+
+  // Inicia música no primeiro clique do jogador
+  document.addEventListener("click", () => {
+    if (!musicPlaying) tryPlayMusic();
+  }, { once: true });
+
+  // Botão alterna música
+  musicToggle.addEventListener("click", () => {
+    if (musicPlaying) {
+      bgMusic.pause();
+      musicPlaying = false;
+      musicToggle.textContent = "🔈 Tocar Música";
+    } else {
+      bgMusic.play().catch(()=>{});
+      musicPlaying = true;
+      musicToggle.textContent = "🔇 Pausar Música";
+    }
+  });
+</script>
+
+
+</body>
+</html>

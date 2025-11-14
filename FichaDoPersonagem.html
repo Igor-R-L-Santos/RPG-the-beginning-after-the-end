@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>TBATE RPG — Criador de Personagem (Medieval v2)</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- html2canvas + jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+
+    
+    :root{
+      --paper:#efe6d7; --ink:#2b1f14; --gold:#b8862d; --accent:#8a4b2e; --muted:#6b5748;
+      --panel:#f8f3ea; --radius:12px; --maxW:1100px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;padding:28px;display:flex;justify-content:center;
+      background-image: url('OIP.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color:var(--ink);
+    }
+    body::after{
+      content:"";position:fixed;inset:0;background-image:
+      radial-gradient(rgba(0,0,0,0.02) 1px, transparent 1px);opacity:0.45;pointer-events:none;
+      background-size:36px 36px;
+    }
+
+    .wrap{width:100%;max-width:var(--maxW)}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .sigil{
+      width:72px;height:72px;border-radius:12px;background:linear-gradient(180deg,#3d2b20,#2b1f14);
+      display:flex;align-items:center;justify-content:center;color:var(--gold);
+      font-family:'Cinzel',serif;font-size:22px;box-shadow:0 6px 20px rgba(0,0,0,0.18)
+    }
+    header h1{margin:0;font-family:'Cinzel',serif;font-size:20px}
+    header p{margin:0;color:var(--muted);font-size:13px}
+    header .meta{margin-left:auto;color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:360px 1fr;gap:20px}
+    .card{
+      background: linear-gradient(180deg, var(--panel), var(--paper));
+      padding: 18px;
+      border-radius: 14px;
+    }
+    label{
+      display:block;
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    input[type=text], select, textarea, input[type=number]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent;color:var(--ink);font-size:14px}
+    textarea{min-height:84px}
+    .btn{cursor:pointer;padding:10px 12px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:700}
+    .btn-ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);color:var(--muted);padding:9px 11px;border-radius:8px}
+
+    .portrait{display:flex;flex-direction:column;gap:12px}
+    .imgwrap{height:340px;border-radius:10px;overflow:hidden;background:#efe6d7;border:3px solid rgba(184,134,45,0.12);display:flex;align-items:center;justify-content:center}
+    .imgwrap img{width:100%;height:100%;object-fit:cover}
+    .file-row{display:flex;gap:8px}
+
+    table.attrs{width:100%;border-collapse:collapse;margin-top:8px}
+    table.attrs th, table.attrs td{padding:8px;border-bottom:1px solid rgba(0,0,0,0.04);text-align:left}
+    table.attrs th{font-family:'Cinzel',serif;color:var(--ink);font-size:13px}
+    .modifier{font-weight:700;color:var(--gold)}
+
+    .flex-row{display:flex;gap:10px;align-items:center}
+
+    table.skills{width:100%;border-collapse:collapse;margin-top:8px}
+    table.skills th, table.skills td{padding:8px;border-bottom:1px solid rgba(0,0,0,0.04)}
+    table.skills th{font-family:'Cinzel',serif;font-size:13px}
+
+    .list{background:transparent;padding:6px;border-radius:8px}
+    .list-item{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;margin-bottom:6px;background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(243,234,214,0.6));border:1px solid rgba(62,43,28,0.12);color:var(--ink)}
+    .small{font-size:13px;color:var(--muted)}
+
+    footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--muted);font-size:13px}
+
+    #printArea{display:none}
+
+    @media(max-width:980px){.grid{grid-template-columns:1fr}.imgwrap{height:220px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="sigil">TB</div>
+      <div>
+        <h1>TBATE RPG — Criador de Personagem</h1>
+        <p>Ficha medieval (D&D modifiers + perícias personalizadas)</p>
+      </div>
+      <div class="meta">Versão: Aprendiz • Sistema: Dado vs Dado</div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: photo + basics -->
+      <aside class="card portrait">
+        <div class="imgwrap" id="imgwrap">
+          <img id="previewImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600'><rect width='100%' height='100%' fill='%23efe6d7'/><text x='50%' y='50%' fill='%238a4b2e' font-size='18' font-family='Cinzel, serif' dominant-baseline='middle' text-anchor='middle'>Foto do Personagem</text></svg>">
+        </div>
+
+        <div class="file-row">
+          <input type="file" id="fileInput" accept="image/*">
+          <button class="btn-ghost" id="removePhoto">Remover</button>
+        </div>
+
+        <div>
+          <label for="charName">Nome</label>
+          <input id="charName" type="text" placeholder="Ex: Kael Ardent">
+        </div>
+
+        <div class="flex-row">
+          <div style="flex:1">
+            <label for="race">Raça</label>
+            <select id="race">
+              <option>Humano</option><option>Elfo</option><option>Anão</option><option>Bestial</option><option>Daeva</option>
+            </select>
+          </div>
+          <div style="width:110px">
+            <label for="level">Nível</label>
+            <input id="level" type="number" min="1" value="1">
+          </div>
+        </div>
+
+        <div>
+          <label for="classe">Classe</label>
+          <select id="classe">
+            <option>Guerreiro</option><option>Arqueiro</option><option>Mago</option><option>Curandeiro</option><option>Ladino</option><option>Invocador</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="affinity">Afinidade Elemental</label>
+          <select id="affinity">
+            <option>Fogo</option><option>Água</option><option>Terra</option><option>Vento</option><option>Raio</option><option>Gelo</option><option>Sombra</option><option>Luz</option>
+          </select>
+        </div>
+
+        <!-- Roll Status Visual -->
+        <div id="rollStatusContainer" style="margin-top:12px">
+          <label class="small">Roll Status</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button id="rollStatusBtn" class="btn" style="flex:1">🎲 Roll Status</button>
+          </div>
+          <div id="rollResults" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+
+        <!-- BOTÃO VOLTAR À TAVERNA -->
+        <div style="text-align:center; margin-top:30px;">
+          <button id="voltarBtn" style="
+            background:#8a4b2e;
+            color:#fff;
+            border:none;
+            padding:12px 28px;
+            border-radius:10px;
+            font-family:'Cinzel', serif;
+            font-size:18px;
+            cursor:pointer;
+            transition:0.3s;
+            width:100%;
+          ">
+            🏰 Voltar à Taverna
+          </button>
+        </div>
+      </aside>
+
+      <!-- RIGHT: attributes, skills, items -->
+      <main>
+        <!-- ATTRIBUTES -->
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-family:'Cinzel',serif">Atributos (D&D)</h3>
+          <table class="attrs" id="attrsTable">
+            <thead><tr><th>Atributo</th><th>Valor</th><th>Máx</th><th>Modificador</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Força (FOR)</td>
+                <td><input type="number" min="1" max="30" value="10" data-attr="FOR" class="attrVal" id="FOR"></td>
+                <td><input type="number" min="1" max="30" value="20" class="attrMax"></td>
+                <td><span class="modifier" data-mod="FOR">+0</span></td>
+              </tr>
+              <tr>
+                <td>Destreza (DES)</td>
+                <td><input type="number" min="1" max="30" value="10" data-attr="DES" class="attrVal" id="DES"></td>
+                <td><input type="number" min="1" max="30" value="20" class="attrMax"></td>
+                <td><span class="modifier" data-mod="DES">+0</span></td>
+              </tr>
+              <tr>
+                <td>Constituição (CON)</td>
+                <td><input type="number" min="1" max="30" value="10" data-attr="CON" class="attrVal" id="CON"></td>
+                <td><input type="number" min="1" max="30" value="20" class="attrMax"></td>
+                <td><span class="modifier" data-mod="CON">+0</span></td>
+              </tr>
+              <tr>
+                <td>Inteligência (INT)</td>
+                <td><input type="number" min="1" max="30" value="10" data-attr="INT" class="attrVal" id="INT"></td>
+                <td><input type="number" min="1" max="30" value="20" class="attrMax"></td>
+                <td><span class="modifier" data-mod="INT">+0</span></td>
+              </tr>
+              <tr>
+                <td>Sabedoria (SAB)</td>
+                <td><input type="number" min="1" max="30" value="10" data-attr="SAB" class="attrVal" id="SAB"></td>
+                <td><input type="number" min="1" max="30" value="20" class="attrMax"></td>
+                <td><span class="modifier" data-mod="SAB">+0</span></td>
+              </tr>
+              <tr>
+                <td>Carisma (CAR)</td>
+                <td><input type="number" min="1" max="30" value="10" data-attr="CAR" class="attrVal" id="CAR"></td>
+                <td><input type="number" min="1" max="30" value="20" class="attrMax"></td>
+                <td><span class="modifier" data-mod="CAR">+0</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="flex-row" style="margin-top:12px;gap:18px;align-items:center">
+            <div>
+              <label class="small">PV (automático)</label>
+              <div id="pvDisplay" style="font-weight:700;color:var(--gold)">20</div>
+            </div>
+            <div>
+              <label class="small">PM (automático)</label>
+              <div id="pmDisplay" style="font-weight:700;color:var(--gold)">20</div>
+            </div>
+          </div>
+        </div>
+
+       <!-- SKILLS -->
+<div class="card" style="margin-top:12px">
+  <h3 style="margin:0 0 8px;font-family:'Cinzel',serif">Perícias</h3>
+
+  <table class="skills" id="skillsTable" style="width:100%;border-collapse:collapse;text-align:center">
+    <thead>
+      <tr style="background:#222;color:#fff">
+        <th>Perícia</th>
+        <th>Atributo</th>
+        <th>Treinado</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Perícias básicas -->
+      <tr data-attr="FOR"><td>Atletismo</td><td class="attrCode">FOR</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="FOR"><td>Luta</td><td class="attrCode">FOR</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="DES"><td>Acrobacia</td><td class="attrCode">DES</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="DES"><td>Furtividade</td><td class="attrCode">DES</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="DES"><td>Pontaria</td><td class="attrCode">DES</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="DES"><td>Prestidigitação</td><td class="attrCode">DES</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="DES"><td>Reflexos</td><td class="attrCode">DES</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+
+      <!-- Linha separadora -->
+      <tr class="separator">
+        <td colspan="4" style="border-top:2px solid #444;text-align:center;font-weight:bold;background:#333;color:#fff">
+          Perícias Avançadas
+        </td>
+      </tr>
+
+      <!-- Perícias avançadas -->
+      <tr data-attr="INT"><td>Astúcia</td><td class="attrCode">INT</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="INT"><td>Feitiçaria</td><td class="attrCode">INT</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="INT"><td>Investigação</td><td class="attrCode">INT</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="INT"><td>História</td><td class="attrCode">INT</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="SAB"><td>Religião</td><td class="attrCode">SAB</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+      <tr data-attr="INT"><td>Tecnologia</td><td class="attrCode">INT</td><td><input type="checkbox" class="trained"></td><td><span class="skillTotal">0</span></td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:10px" class="small">
+    Total = <em>Modificador do Atributo</em> + <em>2 se Treinado</em>
+  </div>
+</div>
+
+        <!-- ITEMS -->
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0 0 8px;font-family:'Cinzel',serif">Inventário</h3>
+
+          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+            <input id="itemName" type="text" placeholder="Nome do item" style="flex:1;min-width:150px">
+            <input id="itemDamage" type="text" placeholder="Dano / Cura" style="width:150px">
+            <input id="itemEffect" type="text" placeholder="Efeito (opcional)" style="flex:1;min-width:150px">
+            <button id="addItemBtn" class="btn">Adicionar</button>
+          </div>
+
+          <div id="itemsList" class="list" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <!-- HABILIDADES ESPECIAIS -->
+<div class="card" style="margin-top:12px">
+  <h3 style="margin:0 0 8px;font-family:'Cinzel',serif">Habilidades Especiais</h3>
+
+  <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+    <input id="skillName" type="text" placeholder="Nome da habilidade" style="flex:1;min-width:120px">
+    <input id="skillDamage" type="text" placeholder="Dano / Cura" style="width:100px">
+    <input id="skillCost" type="text" placeholder="Custo (ex: 10 PM)" style="width:100px"> <!-- novo -->
+    <input id="skillEffect" type="text" placeholder="Efeito / Descrição" style="flex:1;min-width:120px">
+    <button id="addSkillBtn" class="btn">Adicionar</button>
+  </div>
+  
+  <div id="skillsList" class="list" style="display:flex;flex-direction:column;gap:6px"></div>
+</div>
+
+<script>
+// --------------------------
+// Habilidades Especiais
+// --------------------------
+document.getElementById('addSkillBtn').addEventListener('click', () => {
+  const name = document.getElementById('skillName').value.trim();
+  const damage = document.getElementById('skillDamage').value.trim();
+  const cost = document.getElementById('skillCost').value.trim(); // novo
+  const effect = document.getElementById('skillEffect').value.trim();
+
+  if (!name || !damage) { 
+    alert('Preencha o nome e o dano/curа da habilidade.'); 
+    return; 
+  }
+
+  const div = document.createElement('div');
+  div.className = 'list-item';
+  div.dataset.name = name;
+  div.dataset.damage = damage;
+  div.dataset.cost = cost; // novo
+  div.dataset.effect = effect;
+
+  const info = document.createElement('div');
+  info.innerHTML = `<strong>${escapeHtml(name)}</strong> — ${escapeHtml(damage)}${cost ? ` | <em>Custo: ${escapeHtml(cost)}</em>` : ''}${effect ? ` | <em>${escapeHtml(effect)}</em>` : ''}`;
+
+  const btn = document.createElement('button');
+  btn.className = 'btn-ghost';
+  btn.textContent = '✖';
+  btn.onclick = () => div.remove();
+
+  div.appendChild(info);
+  div.appendChild(btn);
+
+  document.getElementById('skillsList').appendChild(div);
+
+  // limpa campos
+  document.getElementById('skillName').value = '';
+  document.getElementById('skillDamage').value = '';
+  document.getElementById('skillCost').value = ''; // novo
+  document.getElementById('skillEffect').value = '';
+});
+</script>
+
+        <!-- BIO + actions -->
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0 0 8px;font-family:'Cinzel',serif">Histórico & Notas</h3>
+          <textarea id="bio" placeholder="Escreva a história do personagem..."></textarea>
+
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+  <button id="saveFicha" class="btn">💾 Salvar Ficha</button>
+  <button id="saveJSON" class="btn">Salvar (JSON)</button>
+  <button id="exportPDF" class="btn">Baixar Ficha (PDF)</button>
+  <button id="resetBtn" class="btn-ghost">Limpar</button>
+</div>
+
+        </div>
+
+        <footer>
+          <div class="small">Criado para TBATE RPG — Versão Aprendiz</div>
+          <div class="small">Dica: impressão em A4 — margens mínimas</div>
+        </footer>
+      </main>
+    </div>
+
+    <!-- printable clone (hidden) -->
+    <div id="printArea" aria-hidden="true" style="display:none"></div>
+  </div>
+
+  <script>
+  // --------------------------
+  // Utilitários e elementos
+  // --------------------------
+  const previewImg = document.getElementById('previewImg');
+  const fileInput = document.getElementById('fileInput');
+  const removePhoto = document.getElementById('removePhoto');
+  const pvDisplay = document.getElementById('pvDisplay');
+  const pmDisplay = document.getElementById('pmDisplay');
+  const itemsList = document.getElementById('itemsList');
+
+  fileInput.addEventListener('change', e=>{
+    const f = e.target.files[0];
+    if(!f) return;
+    const url = URL.createObjectURL(f);
+    previewImg.src = url;
+  });
+  removePhoto.addEventListener('click', ()=>{
+    previewImg.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600'><rect width='100%' height='100%' fill='%23efe6d7'/><text x='50%' y='50%' fill='%238a4b2e' font-size='18' font-family='Cinzel, serif' dominant-baseline='middle' text-anchor='middle'>Foto do Personagem</text></svg>";
+    fileInput.value = '';
+  });
+
+  // --------------------------
+  // Modificadores e perícias
+  // --------------------------
+  function calcModifier(val){
+    return Math.floor((Number(val) - 10) / 2);
+  }
+
+  function updateAttributes(){
+    document.querySelectorAll('.attrVal').forEach(i=>{
+      const key = i.dataset.attr;
+      const mod = calcModifier(Number(i.value || 10));
+      const span = document.querySelector(`.modifier[data-mod="${key}"]`);
+      if(span) span.textContent = (mod>=0? '+' + mod : ''+mod);
+    });
+    const con = Number(document.querySelector('[data-attr="CON"]').value) || 0;
+    pvDisplay.textContent = 10 + con;
+    pmDisplay.textContent = 10 + (Number(document.querySelector('[data-attr="INT"]').value) || 0);
+    updateSkillsTotals();
+  }
+
+  function updateSkillsTotals(){
+    document.querySelectorAll('#skillsTable tbody tr[data-attr]').forEach(row=>{
+      const code = row.dataset.attr;
+      const modSpan = document.querySelector(`.modifier[data-mod="${code}"]`);
+      const mod = modSpan ? Number(modSpan.textContent) : 0;
+      const trained = row.querySelector('.trained').checked ? 2 : 0;
+      row.querySelector('.skillTotal').textContent = (mod + trained >= 0 ? '+' : '') + (mod + trained);
+    });
+  }
+
+  document.querySelectorAll('.attrVal').forEach(i => i.addEventListener('input', updateAttributes));
+  document.addEventListener('change', e => {
+    if(e.target.classList && e.target.classList.contains('trained')) updateSkillsTotals();
+  });
+
+  // init
+  updateAttributes();
+
+  // --------------------------
+  // Inventário
+  // --------------------------
+  document.getElementById('addItemBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('itemName').value.trim();
+    const damage = document.getElementById('itemDamage').value.trim();
+    const effect = document.getElementById('itemEffect').value.trim();
+    if(!name || !damage){ alert('Preencha nome e dano/curа do item.'); return; }
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.dataset.name = name;
+    div.dataset.damage = damage;
+    div.dataset.effect = effect;
+    const info = document.createElement('div');
+    info.innerHTML = `<strong>${escapeHtml(name)}</strong> — ${escapeHtml(damage)}${effect?` | <em>${escapeHtml(effect)}</em>`:''}`;
+    const btn = document.createElement('button');
+    btn.className = 'btn-ghost';
+    btn.textContent = '✖';
+    btn.onclick = ()=> div.remove();
+    div.appendChild(info); div.appendChild(btn);
+    itemsList.appendChild(div);
+    document.getElementById('itemName').value=''; document.getElementById('itemDamage').value=''; document.getElementById('itemEffect').value='';
+  });
+
+  // --------------------------
+  // Save JSON
+  // --------------------------
+  document.getElementById('saveJSON').addEventListener('click', ()=>{
+    const data = gatherData();
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = (data.name || 'personagem') + '.json'; a.click();
+    URL.revokeObjectURL(url);
+    alert('Ficha salva como JSON.');
+  });
+
+  // --------------------------
+  // Export PDF (html2canvas -> jsPDF) estilo medieval (igual ao seu exemplo)
+  // --------------------------
+  document.getElementById('exportPDF').addEventListener('click', async ()=>{
+    const data = gatherData();
+
+    // build printable DOM inside #printArea (styled to match your example)
+    const printArea = document.getElementById('printArea');
+    printArea.style.display = 'block';
+    printArea.innerHTML = buildPrintableHTMLForPDF(data);
+
+    // ensure fonts/images load
+    await waitForImages(printArea);
+
+    // render with html2canvas (high scale for quality)
+    try {
+      const canvas = await html2canvas(printArea, {scale:2, useCORS:true, logging:false, backgroundColor:null});
+      const imgData = canvas.toDataURL('image/png');
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p','pt','a4');
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+
+      // fit canvas to page while keeping aspect ratio and leaving small margin
+      const margin = 20;
+      const pdfW = pageW - margin*2;
+      const ratio = canvas.width / canvas.height;
+      const pdfH = pdfW / ratio;
+
+      pdf.addImage(imgData, 'PNG', margin, margin, pdfW, pdfH);
+      pdf.save((data.name || 'ficha') + '.pdf');
+    } catch(err){
+      console.error(err);
+      alert('Erro ao gerar PDF: ' + err.message);
+    } finally {
+      printArea.style.display = 'none';
+      printArea.innerHTML = '';
+    }
+  });
+
+  function buildPrintableHTMLForPDF(data){
+    // uses a parchment background image (CORS-friendly) and Cinzel font (Google Fonts)
+    const parchmentURL = 'https://cdn.pixabay.com/photo/2018/01/15/07/51/parchment-3087368_1280.jpg';
+    const fontLink = `<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">`;
+    // build skills rows
+    const skillsRows = (data.skills || []).map(s => {
+      const trainedMark = s.trained ? 'Sim' : 'Não';
+      return `<tr><td style="padding:6px 8px;border:1px solid #3e2b1c">${escapeHtml(s.name)}</td>
+              <td style="padding:6px 8px;border:1px solid #3e2b1c;text-align:center">${escapeHtml(s.attr)}</td>
+              <td style="padding:6px 8px;border:1px solid #3e2b1c;text-align:center">${trainedMark}</td>
+              <td style="padding:6px 8px;border:1px solid #3e2b1c;text-align:center">${escapeHtml(String(s.total))}</td></tr>`;
+    }).join('');
+    const itemsRows = (data.items || []).map(it => {
+      return `<div style="padding:6px 0;border-bottom:1px dashed rgba(62,43,28,0.12)"><strong>${escapeHtml(it.name)}</strong> — ${escapeHtml(it.damage)}${it.effect? ` | <em>${escapeHtml(it.effect)}</em>` : ''}</div>`;
+    }).join('') || '<div style="color:#6b5748">— Nenhum item —</div>';
+
+    const attrRows = Object.entries(data.attributes || {}).map(([k,v])=>{
+      const mod = Math.floor((Number(v)-10)/2);
+      return `<tr><td style="padding:6px 8px;border:1px solid #3e2b1c">${escapeHtml(k)}</td><td style="padding:6px 8px;border:1px solid #3e2b1c;text-align:center">${v}</td><td style="padding:6px 8px;border:1px solid #3e2b1c;text-align:center">${(mod>=0?'+':'')+mod}</td></tr>`;
+    }).join('');
+
+    // image HTML (if exists)
+    const imgHTML = data.image ? `<img src="${data.image}" style="width:150px;height:150px;object-fit:cover;border:3px solid #3e2b1c;border-radius:8px">` : `<div style="width:150px;height:150px;border:3px solid #3e2b1c;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fffadf;color:#8a4b2e">Sem Foto</div>`;
+
+    // build final HTML using Cinzel and parchment background, matching your sample layout
+    return `
+      <!doctype html><html><head><meta charset="utf-8">${fontLink}
+      <style>
+        body{font-family: 'Cinzel', serif;color:#2c1b0c;margin:0;padding:0;background:#f3ead6}
+        .page{max-width:900px;margin:20px auto;padding:18px;background-image:url(${parchmentURL});background-size:cover;background-position:center;border:4px solid #3e2b1c;border-radius:10px;box-shadow:0 0 20px rgba(0,0,0,0.35);background-repeat:no-repeat}
+        h1{font-size:28px;text-align:center;margin:6px 0 10px;border-bottom:2px solid #3e2b1c;padding-bottom:6px}
+        h2{font-size:18px;margin:8px 0 6px;border-bottom:1px solid rgba(62,43,28,0.2);padding-bottom:4px}
+        .row{display:flex;gap:12px;align-items:flex-start}
+        .col-left{width:180px}
+        .col-right{flex:1}
+        .foto-wrapper{display:flex;justify-content:center;margin-bottom:8px}
+        table{width:100%;border-collapse:collapse;margin-top:8px}
+        th,td{border:1px solid #3e2b1c;padding:6px;background:rgba(255,248,220,0.85)}
+        .small{font-size:12px;color:#6b5748}
+      </style></head><body>
+      <div class="page">
+        <h1>Ficha de Personagem</h1>
+        <div style="text-align:center;margin-bottom:8px;color:#6b5748">TBATE RPG — Versão Aprendiz • Sistema: Dado vs Dado</div>
+
+        <h2>Informações Básicas</h2>
+        <div class="row" style="margin-bottom:8px">
+          <div class="col-left">
+            <div class="foto-wrapper">${imgHTML}</div>
+          </div>
+          <div class="col-right">
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <div style="flex:1"><strong>Nome:</strong> ${escapeHtml(data.name || '—')}</div>
+              <div style="width:160px"><strong>Nível:</strong> ${data.level || 1}</div>
+            </div>
+            <div style="margin-top:8px"><strong>Raça:</strong> ${escapeHtml(data.race || '—')} • <strong>Classe:</strong> ${escapeHtml(data.classe || '—')}</div>
+            <div style="margin-top:6px"><strong>Afinidade:</strong> ${escapeHtml(data.affinity || '—')}</div>
+            <div style="margin-top:6px"><strong>PV:</strong> ${data.PV} • <strong>PM:</strong> ${data.PM}</div>
+          </div>
+        </div>
+
+        <h2>Atributos</h2>
+        <table>
+          <thead><tr><th>Atributo</th><th>Valor</th><th>Mod</th></tr></thead>
+          <tbody>${attrRows}</tbody>
+        </table>
+
+        <h2>Perícias</h2>
+        <table>
+          <thead><tr><th>Perícia</th><th>Atr</th><th>Treinado</th><th>Total</th></tr></thead>
+          <tbody>${skillsRows}</tbody>
+        </table>
+
+        <h2>Inventário</h2>
+        <div style="background:rgba(255,248,220,0.7);padding:8px;border:1px solid #3e2b1c;border-radius:6px">${itemsRows}</div>
+
+        <h2>Histórico & Notas</h2>
+        <div style="background:rgba(255,248,220,0.7);padding:8px;border:1px solid #3e2b1c;border-radius:6px;min-height:40px">${escapeHtml(data.bio || '—')}</div>
+
+        <div style="margin-top:12px;text-align:center" class="small">Gerado em ${new Date().toLocaleString()}</div>
+      </div>
+      </body></html>
+    `;
+  }
+
+  function waitForImages(container){
+    const imgs = Array.from(container.querySelectorAll('img'));
+    return Promise.all(imgs.map(img => {
+      if(img.complete) return Promise.resolve();
+      return new Promise(res => { img.onload = img.onerror = res; });
+    }));
+  }
+
+ // --------------------------
+ // SALVAR FICHA (para tela PersonagensExistentes)
+ // --------------------------
+ document.addEventListener("DOMContentLoaded", () => {
+    const btnSalvar = document.getElementById("saveFicha");
+    if (!btnSalvar) return;
+
+    btnSalvar.addEventListener("click", () => {
+      const ficha = gatherData();
+      const user = localStorage.getItem("tbateUser");
+      if (!user) {
+        alert("⚠️ Faça login antes de salvar a ficha.");
+        return;
+      }
+
+      // marca proprietário e timestamp
+      ficha.owner = user;
+      ficha.savedAt = new Date().toISOString();
+
+      // garante id único (mantém se já existir para edição)
+      if (!ficha.id) ficha.id = 'p_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+
+      // carrega todas as fichas e atualiza/insere apenas esta
+      let personagens = JSON.parse(localStorage.getItem("tbatePersonagens") || "[]");
+      const idx = personagens.findIndex(p => p.id === ficha.id);
+      if (idx !== -1) {
+        // atualiza somente o registro correspondente (mantendo owner)
+        personagens[idx] = ficha;
+      } else {
+        personagens.push(ficha);
+      }
+
+      localStorage.setItem("tbatePersonagens", JSON.stringify(personagens));
+      // salva ficha ativa (para abrir na edição)
+      localStorage.setItem("personagemAtivo", JSON.stringify(ficha));
+      localStorage.setItem("personagemAtivoIndex", ficha.id);
+
+      alert(`✅ Ficha de ${ficha.name || 'sem nome'} salva com sucesso!`);
+      window.location.href = "personagensExistentes.html";
+    });
+  });
+
+
+
+  // --------------------------
+  // Reset
+  // --------------------------
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    if(!confirm('Limpar todos os campos?')) return;
+    document.getElementById('charName').value = '';
+    document.getElementById('race').selectedIndex = 0;
+    document.getElementById('classe').selectedIndex = 0;
+    document.getElementById('affinity').selectedIndex = 0;
+    document.getElementById('level').value = 1;
+    previewImg.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600'><rect width='100%' height='100%' fill='%23efe6d7'/><text x='50%' y='50%' fill='%238a4b2e' font-size='18' font-family='Cinzel, serif' dominant-baseline='middle' text-anchor='middle'>Foto do Personagem</text></svg>";
+    document.querySelectorAll('.attrVal').forEach(i=> i.value = 10);
+    document.querySelectorAll('.attrMax').forEach(i=> i.value = 20);
+    updateAttributes();
+    document.querySelectorAll('#skillsTable .trained').forEach(chk => chk.checked = false);
+    itemsList.innerHTML = '';
+    document.getElementById('bio').value = '';
+  });
+
+
+
+  // --------------------------
+  // Helpers
+  // --------------------------
+  function escapeHtml(s){ return String(s || '').replace(/[&<>\"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // --------------------------
+  // Gather data (usado por salvar e exportar PDF)
+  // --------------------------
+  function gatherData(){
+    const getText = id => (document.getElementById(id) && document.getElementById(id).value) ? document.getElementById(id).value.trim() : '';
+    const name = getText('charName');
+    const level = Number(getText('level')) || 1;
+    const race = getText('race') || document.getElementById('race').selectedOptions[0].text;
+    const classe = getText('classe') || document.getElementById('classe').selectedOptions[0].text;
+    const affinity = getText('affinity') || document.getElementById('affinity').selectedOptions[0].text;
+
+    // atributos
+    const attributes = {};
+    document.querySelectorAll('.attrVal').forEach(inp => {
+      const key = inp.dataset.attr || inp.id;
+      attributes[key] = Number(inp.value) || 0;
+    });
+
+    // PV / PM (consistentes com a UI)
+    const PV = 10 + (attributes.CON || 0);
+    const PM = 10 + (attributes.INT || 0);
+
+    // perícias
+    const skills = [];
+    document.querySelectorAll('#skillsTable tbody tr[data-attr]').forEach(row=>{
+      const attr = row.dataset.attr;
+      const nameCell = row.querySelector('td') ? row.querySelector('td').textContent.trim() : '';
+      const trained = !!row.querySelector('.trained') && row.querySelector('.trained').checked;
+      const totalText = row.querySelector('.skillTotal') ? row.querySelector('.skillTotal').textContent.replace('+','') : '0';
+      const total = Number(totalText) || 0;
+      skills.push({ name: nameCell, attr, trained, total });
+    });
+
+    // inventário
+    const items = [];
+    document.querySelectorAll('#itemsList .list-item').forEach(div=>{
+      items.push({
+        name: div.dataset.name || (div.querySelector('strong') ? div.querySelector('strong').textContent : ''),
+        damage: div.dataset.damage || '',
+        effect: div.dataset.effect || ''
+      });
+    });
+
+    // habilidades especiais (skillsList)
+    const special = [];
+    document.querySelectorAll('#skillsList .list-item').forEach(div=>{
+      special.push({
+        name: div.dataset.name || (div.querySelector('strong') ? div.querySelector('strong').textContent : ''),
+        damage: div.dataset.damage || '',
+        effect: div.dataset.effect || ''
+      });
+    });
+
+    // imagem (pode ser object URL ou dataURL)
+    const image = (previewImg && previewImg.src) ? previewImg.src : '';
+
+    // histórico
+    const bio = (document.getElementById('bio') && document.getElementById('bio').value) ? document.getElementById('bio').value.trim() : '';
+
+    return {
+      name,
+      level,
+      race,
+      classe,
+      affinity,
+      attributes,
+      PV,
+      PM,
+      skills,
+      items,
+      special,
+      image,
+      bio,
+      savedAt: new Date().toISOString()
+    };
+  }
+  </script>
+
+  <button id="btnSair" class="logout-btn">⛔ Sair</button>
+
+<script>
+
+// ===== BOTÃO SAIR =====
+document.getElementById("btnSair").addEventListener("click", () => {
+  if (confirm("Deseja realmente sair da sua conta?")) {
+    localStorage.removeItem("tbateUser"); // apaga login ativo
+    window.location.href = "Login.html";  // redireciona para a tela de login
+  }
+});
+
+
+</script>
+<style>
+
+.logout-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #8a4b2e;
+  color: #fff;
+  border: 2px solid #3e2b1c;
+  border-radius: 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+}
+.logout-btn:hover {
+  background: #a45a2a;
+}
+
+
+</style>
+
+<script>
+  // --------------------------
+  // Botão Voltar à Taverna
+  // --------------------------
+  (function(){
+    const voltarBtn = document.getElementById('voltarBtn');
+    if(voltarBtn){
+      voltarBtn.addEventListener('click', () => {
+        window.location.href = 'tela_inicial.html';
+      });
+    }
+  })();
+
+  // --------------------------
+  // Roll Status (rolagem de dados)
+  // --------------------------
+  (function(){
+    const rollBtn = document.getElementById('rollStatusBtn');
+    const rollResults = document.getElementById('rollResults');
+    
+    if(rollBtn){
+      rollBtn.addEventListener('click', () => {
+        rollResults.innerHTML = ''; // limpa resultados anteriores
+        
+        const attrs = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+        const rolls = [];
+        
+        // gera 6 números aleatórios (4d6, pegando os 3 maiores)
+        attrs.forEach(attr => {
+          const dice = [
+            Math.floor(Math.random() * 6) + 1,
+            Math.floor(Math.random() * 6) + 1,
+            Math.floor(Math.random() * 6) + 1,
+            Math.floor(Math.random() * 6) + 1
+          ];
+          dice.sort((a, b) => b - a);
+          const total = dice.slice(0, 3).reduce((a, b) => a + b, 0);
+          rolls.push(total);
+          
+          // mostra apenas o número final
+          const span = document.createElement('span');
+          span.style.cssText = 'background:#8a4b2e;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700';
+          span.textContent = total;
+          rollResults.appendChild(span);
+        });
+        
+      });
+    }
+  })();
+</script>
+
+ 
+<script>
+  // Carregar personagem ativo do localStorage
+  // --------------------------
+  (function(){
+    const personagemAtivo = localStorage.getItem("personagemAtivo");
+    if(!personagemAtivo) return;
+    try {
+      const ficha = JSON.parse(personagemAtivo);
+
+      // informações básicas
+      if(document.getElementById('charName')) document.getElementById('charName').value = ficha.name || '';
+      if(document.getElementById('race')) document.getElementById('race').value = ficha.race || 'Humano';
+      if(document.getElementById('classe')) document.getElementById('classe').value = ficha.classe || 'Guerreiro';
+      if(document.getElementById('affinity')) document.getElementById('affinity').value = ficha.affinity || 'Fogo';
+      if(document.getElementById('level')) document.getElementById('level').value = ficha.level || 1;
+
+      // atributos
+      if(ficha.attributes){
+        Object.entries(ficha.attributes).forEach(([key, val]) => {
+          const input = document.getElementById(key);
+          if(input) input.value = val;
+        });
+      }
+
+      // imagem
+      if(ficha.image && document.getElementById('previewImg')){
+        document.getElementById('previewImg').src = ficha.image;
+      }
+
+      // histórico
+      if(ficha.bio && document.getElementById('bio')){
+        document.getElementById('bio').value = ficha.bio;
+      }
+
+      // itens e habilidades: recria elementos na UI
+      const itemsList = document.getElementById('itemsList');
+      if(itemsList) {
+        itemsList.innerHTML = '';
+        (ficha.items || []).forEach(it => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.dataset.name = it.name || '';
+          div.dataset.damage = it.damage || '';
+          div.dataset.effect = it.effect || '';
+          const info = document.createElement('div');
+          info.innerHTML = `<strong>${escapeHtml(it.name || '')}</strong> — ${escapeHtml(it.damage || '')}${it.effect?` | <em>${escapeHtml(it.effect)}</em>`:''}`;
+          const btn = document.createElement('button');
+          btn.className = 'btn-ghost';
+          btn.textContent = '✖';
+          btn.onclick = () => div.remove();
+          div.appendChild(info); div.appendChild(btn);
+          itemsList.appendChild(div);
+        });
+      }
+
+      const skillsList = document.getElementById('skillsList');
+      if(skillsList){
+        skillsList.innerHTML = '';
+        (ficha.special || []).forEach(s => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.dataset.name = s.name || '';
+          div.dataset.damage = s.damage || '';
+          div.dataset.effect = s.effect || '';
+          const info = document.createElement('div');
+          info.innerHTML = `<strong>${escapeHtml(s.name || '')}</strong> — ${escapeHtml(s.damage || '')}${s.effect?` | <em>${escapeHtml(s.effect)}</em>`:''}`;
+          const btn = document.createElement('button');
+          btn.className = 'btn-ghost';
+          btn.textContent = '✖';
+          btn.onclick = () => div.remove();
+          div.appendChild(info); div.appendChild(btn);
+          skillsList.appendChild(div);
+        });
+      }
+
+      // perícias (marca treinados e total)
+      (ficha.skills || []).forEach(s => {
+        const row = Array.from(document.querySelectorAll('#skillsTable tbody tr[data-attr]'))
+          .find(r => r.querySelector('td') && r.querySelector('td').textContent.trim() === (s.name || '').trim());
+        if(row){
+          const chk = row.querySelector('.trained');
+          if(chk) chk.checked = !!s.trained;
+          const totalSpan = row.querySelector('.skillTotal');
+          if(totalSpan) totalSpan.textContent = (s.total >= 0 ? '+' : '') + Number(s.total || 0);
+        }
+      });
+
+      // atualiza displays e modificadores
+      if(typeof updateAttributes === 'function') updateAttributes();
+    } catch(err){
+      console.error('Erro ao carregar personagem:', err);
+    }
+  })();
+  </script>
+</body>
+</html>

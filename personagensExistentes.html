@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Personagens Existentes - TBATE RPG</title>
+  <style>
+    body {
+      background: url('imagem_convertida.png') no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Cinzel', serif;
+      color: #2c1b0c;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: rgba(255, 248, 220, 0.92);
+      border: 4px solid #3e2b1c;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.5);
+    }
+    h1 {
+      text-align: center;
+      border-bottom: 2px solid #3e2b1c;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    .personagem {
+      border: 2px solid #3e2b1c;
+      border-radius: 10px;
+      padding: 10px 15px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 245, 0.95);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .info {
+      flex: 1;
+    }
+    .botoes button {
+      font-family: 'Cinzel', serif;
+      background: #6b4226;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      margin-left: 6px;
+      transition: 0.3s;
+    }
+    .botoes button:hover {
+      background: #8b5a2b;
+    }
+    .voltar {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      background: #8b5a2b;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛡️ Personagens Existentes</h1>
+    <div id="listaPersonagens"></div>
+    <a href="#" id="createNewBtn" class="voltar">➕ Criar Novo Personagem</a>
+  </div>
+
+  <script>
+  // Lista de personagens visíveis para o usuário corrente
+  function carregarPersonagens() {
+    const currentUser = localStorage.getItem("tbateUser");
+    const lista = document.getElementById("listaPersonagens");
+    lista.innerHTML = '';
+
+    if (!currentUser) {
+      lista.innerHTML = '<p>Faça login para ver seus personagens.</p>';
+      return;
+    }
+
+    const todas = JSON.parse(localStorage.getItem("tbatePersonagens") || "[]");
+    const meus = todas.filter(p => p.owner === currentUser);
+
+    if (!meus.length) {
+      lista.innerHTML = '<p>Você ainda não tem nenhum personagem salvo.</p>';
+      return;
+    }
+
+    meus.forEach((p, index) => {
+      const bloco = document.createElement("div");
+      bloco.className = "personagem";
+
+      const info = document.createElement("div");
+      info.className = "info";
+      info.innerHTML = `<strong>${p.name || '—'}</strong><div class="small">Nível: ${p.level || 1} • Classe: ${p.classe || '—'}</div>`;
+
+      const botoes = document.createElement("div");
+      botoes.className = "botoes";
+
+      const btnAbrir = document.createElement("button");
+      btnAbrir.textContent = "📜 Abrir";
+      btnAbrir.className = "btn";
+      btnAbrir.onclick = () => {
+        // salva ficha ativa e abre para edição/visualização
+        localStorage.setItem("personagemAtivo", JSON.stringify(p));
+        localStorage.setItem("personagemAtivoIndex", p.id);
+        window.location.href = "FichaDoPersonagem.html";
+      };
+
+      const btnExcluir = document.createElement("button");
+      btnExcluir.textContent = "🗑 Excluir";
+      btnExcluir.style.marginLeft = "8px";
+      btnExcluir.className = "btn-ghost";
+      btnExcluir.onclick = () => {
+        if (!confirm(`Excluir "${p.name}" permanentemente?`)) return;
+        // remove do array global apenas o registro com esse id (e owner para segurança)
+        let todasFichas = JSON.parse(localStorage.getItem("tbatePersonagens") || "[]");
+        todasFichas = todasFichas.filter(item => !(item.id === p.id && item.owner === currentUser));
+        localStorage.setItem("tbatePersonagens", JSON.stringify(todasFichas));
+        // se esta era a ficha ativa, limpa
+        const ativo = JSON.parse(localStorage.getItem("personagemAtivo") || "null");
+        if (ativo && ativo.id === p.id) {
+          localStorage.removeItem("personagemAtivo");
+          localStorage.removeItem("personagemAtivoIndex");
+        }
+        carregarPersonagens(); // refresh
+      };
+
+      botoes.appendChild(btnAbrir);
+      botoes.appendChild(btnExcluir);
+
+      bloco.appendChild(info);
+      bloco.appendChild(botoes);
+      lista.appendChild(bloco);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", carregarPersonagens);
+
+  // Ao clicar: remove personagem ativo não salvo e abre a tela de criação em branco
+  document.getElementById('createNewBtn').addEventListener('click', function(e){
+    e.preventDefault();
+
+    const currentUser = localStorage.getItem('tbateUser');
+    const ativoStr = localStorage.getItem('personagemAtivo');
+    if (ativoStr) {
+      try {
+        const ativo = JSON.parse(ativoStr);
+        const todas = JSON.parse(localStorage.getItem('tbatePersonagens') || '[]');
+        // se a ficha ativa NÃO existe entre as fichas salvas do usuário, é temporária -> remover
+        const existeSalva = todas.some(p => p.id === ativo.id && p.owner === currentUser);
+        if (!existeSalva) {
+          localStorage.removeItem('personagemAtivo');
+          localStorage.removeItem('personagemAtivoIndex');
+        }
+      } catch (err) {
+        // em caso de erro, remove dados ativos para garantir ficha nova
+        localStorage.removeItem('personagemAtivo');
+        localStorage.removeItem('personagemAtivoIndex');
+      }
+    }
+
+    // remove chaves temporárias comuns (adicione outras se usar)
+    ['tempFicha','unsavedFicha','draftFicha'].forEach(k => localStorage.removeItem(k));
+
+    // abre a tela de criação em branco
+    window.location.href = 'FichaDoPersonagem.html';
+  });
+  </script>
+  <!-- ===== BOTÃO VOLTAR À TAVERNA ===== -->
+<div style="text-align:center; margin-top:30px;">
+  <button id="voltarBtn" style="
+    background:#8a4b2e;
+    color:#fff;
+    border:none;
+    padding:12px 28px;
+    border-radius:10px;
+    font-family:'Cinzel', serif;
+    font-size:18px;
+    cursor:pointer;
+    transition:0.3s;
+  ">
+    🏰 Voltar à Taverna
+  </button>
+  <script>
+  // Redireciona para a tela inicial
+  document.getElementById("voltarBtn").addEventListener("click", () => {
+    window.location.href = "tela_inicial.html";
+  });
+</script>
+
+</body>
+</html>

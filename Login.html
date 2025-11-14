@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TBATE RPG — Login</title>
+
+  <!-- Fonte medieval -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper:#efe6d7;
+      --ink:#2b1f14;
+      --gold:#b8862d;
+      --accent:#8a4b2e;
+      --muted:#6b5748;
+      --panel:#f8f3ea;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cinzel', serif;
+      background-image: url('fundoLogin.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #2b1f14;
+    }
+
+    .auth-card {
+      background:rgba(255,248,220,0.92);
+      border:4px solid #3e2b1c;
+      border-radius:12px;
+      padding:40px 30px;
+      box-shadow:0 0 25px rgba(0,0,0,0.5);
+      text-align:center;
+      max-width:420px;
+      width:90%;
+      backdrop-filter: blur(2px);
+      transition:all 0.4s ease;
+    }
+
+    h1 {
+      font-size:28px;
+      margin-bottom:6px;
+      color:var(--accent);
+    }
+
+    p {
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:18px;
+    }
+
+    input {
+      width:100%;
+      padding:10px;
+      margin-bottom:14px;
+      border:2px solid #3e2b1c;
+      border-radius:8px;
+      background:#fffdf5;
+      font-family:'Cinzel', serif;
+      font-size:14px;
+    }
+
+    button {
+      width:100%;
+      background:var(--accent);
+      color:#fff;
+      font-family:'Cinzel', serif;
+      font-weight:bold;
+      font-size:16px;
+      padding:10px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover { background:#a45a2a; }
+
+    .toggle {
+      margin-top:12px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .toggle a {
+      color:var(--accent);
+      text-decoration:none;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .error {
+      color:#a33;
+      font-size:13px;
+      margin-bottom:8px;
+    }
+
+    .success {
+      color:green;
+      font-size:13px;
+      margin-bottom:8px;
+    }
+
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+
+  <!-- === LOGIN === -->
+  <div class="auth-card" id="loginCard">
+    <h1>🛡️ The Beginning After The End</h1>
+    <p>Entre em sua conta de aventureiro</p>
+
+    <div id="loginError" class="error"></div>
+
+    <input type="text" id="loginUser" placeholder="Nome de usuário">
+    <input type="password" id="loginPass" placeholder="Senha">
+    <button id="loginBtn">Entrar</button>
+
+    <div class="toggle">
+      Ainda não tem uma conta? <a id="showRegister">Criar conta</a>
+    </div>
+  </div>
+
+  <!-- === REGISTRO === -->
+  <div class="auth-card hidden" id="registerCard">
+    <h1>🪶 Criar Conta</h1>
+    <p>Junte-se à Ordem dos Aventureiros</p>
+
+    <div id="registerMsg"></div>
+
+    <input type="text" id="regUser" placeholder="Escolha um nome de usuário">
+    <input type="password" id="regPass" placeholder="Crie uma senha">
+    <input type="password" id="regConfirm" placeholder="Confirme a senha">
+    <button id="registerBtn">Registrar</button>
+
+    <div class="toggle">
+      Já tem uma conta? <a id="showLogin">Voltar ao login</a>
+    </div>
+  </div>
+
+  <script>
+    const loginCard = document.getElementById('loginCard');
+    const registerCard = document.getElementById('registerCard');
+
+    // alternar telas
+    document.getElementById('showRegister').addEventListener('click', ()=>{
+      loginCard.classList.add('hidden');
+      registerCard.classList.remove('hidden');
+    });
+
+    document.getElementById('showLogin').addEventListener('click', ()=>{
+      registerCard.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+    });
+
+    // registrar novo usuário
+    document.getElementById('registerBtn').addEventListener('click', ()=>{
+      const user = document.getElementById('regUser').value.trim();
+      const pass = document.getElementById('regPass').value.trim();
+      const confirm = document.getElementById('regConfirm').value.trim();
+      const msg = document.getElementById('registerMsg');
+
+      msg.textContent = "";
+      msg.className = "";
+
+      if(!user || !pass || !confirm){
+        msg.textContent = "⚠️ Preencha todos os campos!";
+        msg.className = "error";
+        return;
+      }
+      if(pass !== confirm){
+        msg.textContent = "⚠️ As senhas não coincidem!";
+        msg.className = "error";
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem("tbateUsers") || "[]");
+      if(users.find(u => u.name === user)){
+        msg.textContent = "⚠️ Este nome de usuário já existe!";
+        msg.className = "error";
+        return;
+      }
+
+      users.push({ name:user, pass:pass });
+      localStorage.setItem("tbateUsers", JSON.stringify(users));
+      msg.textContent = "✅ Conta criada com sucesso! Agora você pode entrar.";
+      msg.className = "success";
+
+      setTimeout(()=>{
+        document.getElementById('showLogin').click();
+      }, 1500);
+    });
+
+    // função de login
+    function fazerLogin() {
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const msg = document.getElementById('loginError');
+      msg.textContent = "";
+
+      if(!user || !pass){
+        msg.textContent = "⚠️ Preencha todos os campos!";
+        msg.className = "error";
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem("tbateUsers") || "[]");
+      const found = users.find(u => u.name === user && u.pass === pass);
+
+      if(found){
+        msg.textContent = "✅ Login bem-sucedido! Carregando...";
+        msg.className = "success";
+        localStorage.setItem("tbateUser", user);
+
+        // ✅ redireciona para a tela inicial
+        setTimeout(()=>{
+          window.location.href = "./tela_inicial.html"; // ajuste se estiver em outra pasta
+        }, 800);
+      } else {
+        msg.textContent = "⚠️ Usuário ou senha incorretos!";
+        msg.className = "error";
+      }
+    }
+
+    // clique e tecla Enter
+    document.getElementById('loginBtn').addEventListener('click', fazerLogin);
+    document.getElementById('loginPass').addEventListener('keypress', e=>{
+      if(e.key === "Enter") fazerLogin();
+    });
+  </script>
+
+</body>
+</html>

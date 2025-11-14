@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Como Funciona o RPG - The Beginning After The End</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=MedievalSharp&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    /* fundo via CSS (substitua 'estaFoto.webp' pelo nome correto do arquivo) */
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Cinzel', serif;
+      color: #2b1f14;
+      background-image: url('livroAberto.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1; /* acima da imagem */
+      pointer-events: none;
+    }
+
+    .scroll-container {
+      position: relative;
+      z-index: 2; /* acima da overlay e da imagem */
+      max-width: 900px;
+      margin: 50px auto;
+      background: rgba(255, 248, 220, 0.95);
+      border: 4px solid #a56b3f;
+      border-radius: 15px;
+      padding: 35px 50px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.7);
+      line-height: 1.6;
+      color: #2a1404;
+    }
+
+    h1, h2, h3 {
+      color: #4b1e06;
+      text-shadow: 1px 1px 1px #d9b56f;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2em;
+      margin-bottom: 0.3em;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 1.4em;
+      margin-bottom: 1em;
+      border-bottom: 2px solid #b27a3e;
+      padding-bottom: 0.3em;
+    }
+
+    h3 {
+      margin-top: 1.4em;
+      font-size: 1.2em;
+    }
+
+    p, li {
+      font-size: 1.05em;
+    }
+
+    ol, ul {
+      margin-left: 25px;
+    }
+
+    ul li::before {
+      content: "⚔️ ";
+      margin-right: 6px;
+    }
+
+    .classes-container {
+      display: flex;
+      gap: 30px;
+      margin: 20px 0;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .classe-box {
+      flex: 1;
+      min-width: 250px;
+      text-align: center;
+    }
+
+    .classe-box img {
+      width: 100%;
+      max-width: 280px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+      margin-bottom: 15px;
+      border: 3px solid #b27a3e;
+    }
+
+    .classe-box ul {
+      margin-top: 0;
+      text-align: left;
+    }
+
+    .btn-voltar {
+      display: block;
+      margin: 40px auto 10px auto;
+      padding: 12px 25px;
+      background: #6a3a1e;
+      color: #fff;
+      font-size: 1.1em;
+      border: 3px solid #b27a3e;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-family: 'MedievalSharp', cursive;
+      box-shadow: 0 0 8px rgba(0,0,0,0.5);
+    }
+
+    .btn-voltar:hover {
+      background: #b27a3e;
+      color: #2e1a09;
+    }
+
+    @media (max-width: 768px) {
+      .scroll-container {
+        padding: 20px 25px;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+      .classes-container {
+        gap: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+ 
+  <div class="scroll-container">
+    <h1>📜 RPG - The Beginning After The End</h1>
+    <h2>Sistema de Criação e Regras de Jogo</h2>
+
+    <h3>1. Criação de Personagem</h3>
+    <p>Cada jogador cria um personagem único dentro do universo de The Beginning After The End. Os personagens são aprendizes da Academia de Xyrus, aventureiros independentes ou cidadãos com potencial mágico.</p>
+    <p><strong>Passos da criação do personagem:</strong></p>
+    <ol>
+      <li><strong>Escolher Nome, Raça e Classe Inicial.</strong> Essas escolhas moldam personalidade, aparência e estilo de combate.</li>
+      <li><strong>Distribuir Atributos.</strong> Os jogadores distribuem valores entre Força, Destreza, Inteligência, Mana, Constituição e Carisma. A forma padrão é rolar 4d6 e descartar o menor, repetindo seis vezes.</li>
+      <li><strong>Escolher Afinidade Elemental:</strong> Fogo, Água, Terra, Ar, Relâmpago, Luz, Sombra, Gelo ou Gravidade (opcional/rara).</li>
+      <li><strong>Determinar o Nível do Núcleo de Mana.</strong> Todos iniciam com núcleo Cinza, o primeiro estágio da evolução mágica.</li>
+      <li><strong>Calcular PV e PM.</strong> PV = 10 + Constituição | PM = 10 + Mana</li>
+      <li><strong>Criar História e Objetivo Pessoal.</strong> Detalhar origem, personalidade, ambições e medos.</li>
+    </ol>
+
+    <h3>2. Raças e Seus Bônus</h3>
+    <ul>
+      <li><strong>🧑 Humanos:</strong> Bônus +1 em qualquer atributo. Adaptáveis, versáteis e equilibrados.</li>
+      <li><strong>🧝 Elfos:</strong> Bônus +2 Mana, +1 Inteligência. Fortes em magia, percepção e precisão mágica.</li>
+      <li><strong>🧚 Anões:</strong> Bônus +2 Constituição, +1 Força. Resistentes, habilidosos e focados em combate físico.</li>
+      <li><strong>🐉 Bestiais:</strong> Bônus +2 Destreza. Agilidade, sentidos apurados e instintos rápidos.</li>
+      <li><strong>🧛 Daeva:</strong> Bônus +2 Mana (opcional/raro). Aura mágica poderosa, talentos naturais para conjuração.</li>
+    </ul>
+
+    <h3>3. Atributos Principais</h3>
+    <p>Cada personagem possui seis atributos base:</p>
+    <ul>
+      <li><strong>FOR – Força:</strong> Dano físico, levantamento de peso, quebrar objetos.</li>
+      <li><strong>DES – Destreza:</strong> Reflexos, iniciativa, precisão com armas leves e arcos.</li>
+      <li><strong>INT – Inteligência:</strong> Conhecimento, análise, precisão em magias complexas.</li>
+      <li><strong>MNA – Mana:</strong> Potência mágica, controle de feitiços, resistência mágica.</li>
+      <li><strong>CON – Constituição:</strong> Vida, resistência a veneno, tolerância a dor.</li>
+      <li><strong>CAR – Carisma:</strong> Diplomacia, influência, liderança.</li>
+    </ul>
+
+    <h3>4. Classes Iniciais</h3>
+    <p>Cada classe oferece bônus, estilo de jogo e vantagens únicas.</p>
+    <div class="classes-container">
+      <div class="classe-box">
+        <img src="cavaleiro.webp" alt="Cavaleiro">
+        <ul>
+          <li><strong>⚔️ Guerreiro:</strong> +1 FOR, +1 CON. Uso de armaduras pesadas e combate direto.</li>
+          <li><strong>🏹 Arqueiro:</strong> +2 DES. Vantagem em iniciativa e ataques à distância.</li>
+        </ul>
+      </div>
+      <div class="classe-box">
+        <img src="mago.webp" alt="Mago">
+        <ul>
+          <li><strong>🔮 Mago:</strong> +2 MNA. Inicia conhecendo 2 magias básicas.</li>
+          <li><strong>💫 Curandeiro:</strong> +1 INT, +1 MNA. Magias de restauração e suporte.</li>
+          <li><strong>🗡️ Ladino:</strong> +2 DES. Vantagem em furtividade e ataques rápidos.</li>
+          <li><strong>📘 Invocador:</strong> +1 INT, +1 MNA. Utiliza criaturas etéreas e controle mágico elevado.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>5. Afinidades Elementais</h3>
+    <p>A afinidade determina o tipo de magia mais natural para o personagem.</p>
+    <ul>
+      <li><strong>🔥 Fogo:</strong> Dano alto, magias agressivas. +2 em testes de ataque mágico.</li>
+      <li><strong>💧 Água:</strong> Controle, cura, suporte. +2 em testes de resistência mágica.</li>
+      <li><strong>🌬️ Vento:</strong> Velocidade, mobilidade, cortes mágicos. +2 em esquivas mágicas.</li>
+      <li><strong>🌱 Terra:</strong> Defesa, resistência, força física. +2 em testes defensivos.</li>
+      <li><strong>⚡ Raio:</strong> Magias rápidas e devastadoras. +2 iniciativa ao usar magia.</li>
+      <li><strong>❄️ Gelo:</strong> Controle de campo, lentidão, congelamento. +2 em magias de controle.</li>
+      <li><strong>🌑 Sombra:</strong> Ilusões, furtividade mágica. +2 testes de furtividade e enganação.</li>
+      <li><strong>☀️ Luz:</strong> Cura, purificação, dano radiante. +2 em testes de cura.</li>
+    </ul>
+
+    <h3>6. Núcleo de Mana – Níveis e Evolução</h3>
+    <p>O núcleo de mana determina o potencial do personagem. Todos começam em <strong>Cinza</strong>.</p>
+    <p><strong>Rank do Núcleo:</strong></p>
+    <ul>
+      <li><strong>Cinza (inicial):</strong> Controle instável, PM base.</li>
+      <li><strong>Vermelho:</strong> Mana mais fluida, +5 PM.</li>
+      <li><strong>Laranja:</strong> Magias mais potentes, +10 PM.</li>
+      <li><strong>Amarelo:</strong> Controle avançado, +15 PM.</li>
+      <li><strong>Verde:</strong> Aumento de espírito e foco, +20 PM.</li>
+      <li><strong>Azul:</strong> Mana compacta e densa, +30 PM.</li>
+      <li><strong>Roxo:</strong> Alto nível mágico, +40 PM.</li>
+      <li><strong>Prata:</strong> Mestre arcano, +50 PM.</li>
+      <li><strong>Ouro:</strong> Lenda viva, +100 PM e magias especiais.</li>
+    </ul>
+    <p><strong>Como evoluir o núcleo:</strong></p>
+    <ul>
+      <li>Meditação</li>
+      <li>Treino intenso</li>
+      <li>Absorção de núcleos monstros</li>
+      <li>Eventos especiais narrados pelo mestre</li>
+    </ul>
+
+    <h3>7. Equipamentos</h3>
+    <p><strong>Armas:</strong></p>
+    <ul>
+      <li>Espadas / Lanças: +1d6 de dano físico</li>
+      <li>Arcos: adiciona DES ao dano</li>
+      <li>Cajados / Grimórios: +2 INT ou +2 MNA em magias</li>
+    </ul>
+    <p><strong>Defesas:</strong></p>
+    <ul>
+      <li>Escudo: +2 em testes defensivos</li>
+      <li>Armaduras: reduzem 1d4 a 1d6 do dano recebido</li>
+    </ul>
+    <p><strong>Acessórios:</strong></p>
+    <ul>
+      <li>Anéis de Mana: +5 PM</li>
+      <li>Amuletos Místicos: +1 em atributo específico</li>
+    </ul>
+
+    <h3>8. Sistema de Combate — Dado vs. Dado</h3>
+    <p>O combate é simples, rápido e baseado em comparação de resultados.</p>
+    
+    <p><strong>Iniciativa:</strong> Cada personagem joga 1d20 + Des. O maior valor começa o turno.</p>
+    
+    <p><strong>Ações por turno:</strong> 1 movimento + 1 ação (ataque, magia ou item).</p>
+    
+    <p><strong>⚔️ Ataque Físico:</strong><br>
+    Atacante: 1d20 + (Força ou Destreza)<br>
+    Defensor: 1d20 + Destreza (ou Força se bloquear)<br>
+    <em>Empates:</em>
+    <ul>
+      <li>Ataque X Contra-ataque: ambos tomam 1d6 de dano</li>
+      <li>Ataque X Esquiva: esquiva vence</li>
+      <li>Ataque X Bloqueio: parte do dano é reduzida</li>
+    </ul>
+    </p>
+
+    <p><strong>🔮 Magia:</strong><br>
+    Atacante: 1d20 + (Mana ou Inteligência)<br>
+    Defensor: 1d20 + (Mana ou Destreza)<br>
+    <em>Empates:</em>
+    <ul>
+      <li>Magia X Contra-magia: ambos tomam 1d6 de dano</li>
+      <li>Magia X Esquiva: esquiva vence</li>
+      <li>Magia X Bloqueio: bloqueio reduz parcialmente</li>
+    </ul>
+    </p>
+
+    <button class="btn-voltar" onclick="voltar()">🏰 Voltar à Taverna</button>
+  </div>
+
+  <script>
+    function voltar() {
+      window.location.href = "tela_inicial.html";
+    }
+  </script>
+</body>
+</html>
